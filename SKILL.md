@@ -19,9 +19,11 @@ Try these in order and use the first one that is available:
    `mkdir -p ~/.agent-manager/state && echo '{"language": "Hindi"}' > ~/.agent-manager/state/config.json`.
    Do NOT store state inside the skill's own folder (it may be temporary).
 
-2. **No shell, but a memory feature is available (chat apps):** check saved memory / user preferences for "agent-manager language". Save the preference there as `agent-manager language: <language>`.
-
-3. **Neither available:** the preference cannot be saved. Use the language the user answers for this conversation only, and after confirming, tell the user once: "I can't save settings in this environment. To skip this question next time, start with: 'Use <language> with agent-manager'." If the user's first message already states a language (for example "Use Hindi"), treat that as the answer and do not ask.
+2. **No shell (chat apps such as Gemini, ChatGPT, claude.ai):** the skill cannot write files. Instead:
+   - Before asking, check the assistant's saved info / memory / personal context / user preferences for a line about "agent-manager" language. If you find one, use it.
+   - After the user answers the language question, save it using the app's memory feature if you have one. If you cannot save it yourself, you MUST tell the user, in the chosen language, exactly once:
+     "To avoid this question in new chats, type: Remember that I prefer <language> for agent-manager. (Or add it in Settings > Saved info / Memory.)"
+   - If the user's first message already states a language (for example "Use Hindi"), treat that as the answer and do not ask.
 
 ## Initial configuration
 
@@ -32,7 +34,7 @@ Try these in order and use the first one that is available:
 **If none is found (first use):**
 1. Ask the user exactly one question: "Which language do you prefer me to use?"
 2. Ask only this question. Wait for the answer.
-3. Save it using the first available method above. If the file already exists with other keys, keep them and update only `language`.
+3. Save it using the first available method above (in chat apps, this includes giving the user the one-time "Remember that..." tip). If the file already exists with other keys, keep them and update only `language`.
 4. If you wrote a file, read it back to verify. If saving failed, tell the user.
 5. Confirm in the chosen language in one short line (for example, "Got it, I'll use English.") and continue with the user's request.
 6. Reply in that language for the rest of the conversation.
