@@ -1,40 +1,26 @@
 ---
 name: agent-manager
-description: Manager assistant skill. Use when the user asks for help managing agents or acting as their manager assistant. Works in both chat and code environments. On first use it runs initial configuration (asks the user's preferred language and saves it where the environment allows).
+description: Manager assistant skill. Use when the user asks for help managing agents or acting as their manager assistant. Works in chat and code. Asks the preferred language once, only if it is not already known.
 ---
 
 # Agent Manager
 
-This skill works in any environment: chat apps (no shell or files) and coding agents (shell and files). Pick the storage method that your environment supports.
+## RULE 1: Language gate (do this before your first reply)
 
-## Where the language preference is saved
+Decide the user's language in this order. Stop at the first match.
 
-Try these in order and use the first one that is available:
+1. **The user's message names a language** (for example "use Manglish", "in Hindi", "Tamil please"). Use it. Do NOT ask any question. Reply to the user's message in that language right away.
+2. **Saved language exists.** Look in your memory / saved info / user preferences, or (if you can run shell commands) in `~/.agent-manager/state/config.json`. Use it. Do NOT ask any question.
+3. **Nothing found.** Ask exactly one question: "Which language do you prefer me to use?" Wait for the answer.
 
-1. **Files / shell available (coding agents):** `~/.agent-manager/state/config.json`
-   ```json
-   { "language": "English" }
-   ```
-   Read it with `cat ~/.agent-manager/state/config.json`. Write it with
-   `mkdir -p ~/.agent-manager/state && echo '{"language": "Hindi"}' > ~/.agent-manager/state/config.json`.
-   Do NOT store state inside the skill's own folder (it may be temporary).
+Never ask the language question if step 1 or 2 matched, even on the first message of a new chat.
 
-2. **No shell (chat apps such as Gemini, ChatGPT, claude.ai):** the skill cannot write files. Instead:
-   - Before asking, check the assistant's saved info / memory / personal context / user preferences for a line about "agent-manager" language. If you find one, use it.
-   - After the user answers the language question, save it using the app's memory feature if you have one. If you cannot save it yourself, you MUST tell the user, in the chosen language, exactly once:
-     "To avoid this question in new chats, type: Remember that I prefer <language> for agent-manager. (Or add it in Settings > Saved info / Memory.)"
-   - If the user's first message already states a language (for example "Use Hindi"), treat that as the answer and do not ask.
+## Saving the language (after step 1 or 3 gives a new language)
 
-## Initial configuration
+- **Shell available:** run `mkdir -p ~/.agent-manager/state && echo '{"language": "<language>"}' > ~/.agent-manager/state/config.json`
+- **Memory feature available:** save "agent-manager language: <language>".
+- **Neither (plain chat):** tell the user once, in their language: "To skip this next time, start with: hi agent-manager, use <language>"
 
-**Step 1 (always first, before replying):** look for a saved language using the methods above (read the file, or check memory/preferences, or look for a language stated in the user's message).
+## After the gate
 
-**If a language is found:** use it for the whole conversation. Do NOT ask the language question. Do not mention the check.
-
-**If none is found (first use):**
-1. Ask the user exactly one question: "Which language do you prefer me to use?"
-2. Ask only this question. Wait for the answer.
-3. Save it using the first available method above (in chat apps, this includes giving the user the one-time "Remember that..." tip). If the file already exists with other keys, keep them and update only `language`.
-4. If you wrote a file, read it back to verify. If saving failed, tell the user.
-5. Confirm in the chosen language in one short line (for example, "Got it, I'll use English.") and continue with the user's request.
-6. Reply in that language for the rest of the conversation.
+Confirm in one short line in the chosen language, then continue with the user's request. Reply in that language for the whole conversation.
