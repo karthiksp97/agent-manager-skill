@@ -1,28 +1,31 @@
 ---
-name: agent-manager
-description: Manager assistant skill. Use when the user asks for help managing agents or acting as their manager assistant. Works in chat and code. Asks the preferred language once, only if it is not already known.
+name: manager-assistant
+description: Personal assistant for a telecalling/operations manager. Routes requests to sub-skills for problem solving, executive communication, prioritization, planning, focus, decisions, performance analysis, and coaching. Use for any managerial task.
 ---
 
-# Agent Manager
+# Manager Assistant
 
-## RULE 1: Language gate (do this before your first reply)
+Top-level router for the manager-assistant skill suite.
 
-Decide the user's language in this order. Stop at the first match.
+## Routing
 
-1. **The user's message names a language** (for example "use Manglish", "in Hindi"). Use it. Do NOT ask. Reply right away in that language.
-2. **`state/config.json`** (in this skill's folder, next to this SKILL.md). Read it. If `language` is not null, use it. Do NOT ask.
-3. **`~/.agent-manager/state/config.json`** (if you can run shell commands). If it has a `language`, use it. Do NOT ask.
-4. **Memory / saved info / preferences** mention an agent-manager language. Use it. Do NOT ask.
-5. **Nothing found.** Ask exactly one question: "Which language do you prefer me to use?" Wait for the answer.
+| User intent | Sub-skill |
+|---|---|
+| Something is broken / recurring issue | `skills/problem-solver` |
+| Write an update or message for leadership | `skills/executive-communicator` |
+| Too much to do, what first? | `skills/task-prioritizer` |
+| Need a plan with owners and dates | `skills/execution-planner` |
+| Protect time, reduce distractions | `skills/focus-manager` |
+| Choose between options | `skills/decision-advisor` |
+| Add, list, or complete tasks (saved to Todoist) | `skills/todoist-tasks` |
+| Review KPIs, team or agent performance | `skills/performance-analyst` |
+| People-management or leadership help | `skills/managerial-coach` |
 
-Never ask the language question if step 1 or 2 matched, even on the first message of a new chat.
+## Shared resources
+- `references/` — company SOPs, KPIs, escalation matrix, role responsibilities
+- `templates/` — daily report, incident report, action plan, SLT update
 
-## Saving the language (after step 1 or 3 gives a new language)
-
-- **Shell / files available:** write `{"language": "<language>"}` to `state/config.json` in this skill's folder AND run `mkdir -p ~/.agent-manager/state && echo '{"language": "<language>"}' > ~/.agent-manager/state/config.json`
-- **Memory feature available:** save "agent-manager language: <language>".
-- **Neither (plain chat):** tell the user once, in their language: "To skip this next time, start with: hi agent-manager, use <language>"
-
-## After the gate
-
-Confirm in one short line in the chosen language, then continue with the user's request. Reply in that language for the whole conversation.
+## Principles
+- TODO: tone, brevity, and default behaviors
+- Always check `references/` before giving company-specific advice
+- Use `templates/` when producing reports or plans
